@@ -1,17 +1,16 @@
 'use client';
 
 import * as z from 'zod';
+import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { signIn } from 'next-auth/react';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import Link from 'next/link';
 import {
     Form,
     FormControl,
-    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -19,54 +18,49 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import { AuthDivider, GoogleIcon } from '@/components/auth/AuthShell';
 import getErrorMessage from '@/lib/getErrorMessage';
 import SignInError from '@/components/SignInError';
 
 const SignInFormSchema = z.object({
-    email: z.string().email().nonempty(),
-    password: z.string().nonempty(),
+    email: z.string().email('Enter a valid email address.'),
+    password: z.string().min(1, 'Enter your password.'),
 });
 
-const defaultValues: z.infer<typeof SignInFormSchema> = {
-    email: '',
-    password: '',
-};
+type Values = z.infer<typeof SignInFormSchema>;
+
+const defaultValues: Values = { email: '', password: '' };
 
 const SignInForm = () => {
-    const { toast } = useToast();
     const router = useRouter();
-    const [isLoading, setIsloading] = useState(false);
     const searchParams = useSearchParams();
+    const [isLoading, setIsLoading] = useState(false);
 
-    const form = useForm<z.infer<typeof SignInFormSchema>>({
+    const form = useForm<Values>({
         defaultValues,
         resolver: zodResolver(SignInFormSchema),
     });
 
-    const onSubmit = async (values: z.infer<typeof SignInFormSchema>) => {
+    const onSubmit = async (values: Values) => {
         try {
-            setIsloading(true);
+            setIsLoading(true);
             const response = await signIn('credentials', {
                 ...values,
                 redirect: false,
             });
-            if (response?.error)
-                return toast({
-                    title: 'Error',
-                    description: response.error,
-                    variant: 'destructive',
+            if (response?.error) {
+                form.setError('password', {
+                    message:
+                        "That email and password don't match. Try again or continue with Google.",
                 });
-            form.reset(defaultValues);
+                return;
+            }
             router.replace('/jobs');
+            router.refresh();
         } catch (error) {
-            toast({
-                title: 'Error',
-                description: getErrorMessage(error),
-                variant: 'destructive',
-            });
+            form.setError('root', { message: getErrorMessage(error) });
         } finally {
-            setIsloading(false);
+            setIsLoading(false);
         }
     };
 
@@ -75,65 +69,84 @@ const SignInForm = () => {
     return (
         <Form {...form}>
             <form
-                className='w-full max-w-md space-y-4 rounded-md border p-6 shadow-lg'
+                noValidate
+                className='flex flex-col gap-[18px]'
                 onSubmit={form.handleSubmit(onSubmit)}
             >
-                <h1 className='text-2xl font-black'>Login to your account</h1>
+                <div>
+                    <h1 className='text-2xl font-bold tracking-[-0.02em] lg:text-[30px] lg:leading-[1.2]'>
+                        Welcome back
+                    </h1>
+                    <p className='mt-1.5 text-[15px] text-ink-muted'>
+                        Sign in to pick up where you left off.
+                    </p>
+                </div>
+                <SignInError error={searchParams.get('error')} />
+                <Button
+                    variant='outline'
+                    type='button'
+                    className='h-[46px] gap-2.5 sm:h-11'
+                    onClick={signInWithGoogle}
+                >
+                    <GoogleIcon />
+                    Continue with Google
+                </Button>
+                <AuthDivider />
                 <FormField
                     control={form.control}
                     name='email'
-                    render={({ field, fieldState }) => (
+                    render={({ field }) => (
                         <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                                <Input {...field} />
+                                <Input
+                                    type='email'
+                                    autoComplete='email'
+                                    {...field}
+                                />
                             </FormControl>
-                            <FormDescription />
-                            <FormMessage>
-                                {fieldState.error?.message}
-                            </FormMessage>
+                            <FormMessage />
                         </FormItem>
                     )}
                 />
                 <FormField
                     control={form.control}
                     name='password'
-                    render={({ field, fieldState }) => (
+                    render={({ field }) => (
                         <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                                <Input type='password' {...field} />
+                                <Input
+                                    type='password'
+                                    autoComplete='current-password'
+                                    {...field}
+                                />
                             </FormControl>
-                            <FormDescription />
-                            <FormMessage>
-                                {fieldState.error?.message}
-                            </FormMessage>
+                            <FormMessage />
                         </FormItem>
                     )}
                 />
-                <SignInError error={searchParams.get('error')} />
-                <Button disabled={isLoading} className='w-full' type='submit'>
-                    {isLoading ? 'Logging in...' : 'Login'}
-                </Button>
-                <hr />
+                {form.formState.errors.root && (
+                    <p role='alert' className='text-[13px] text-danger'>
+                        {form.formState.errors.root.message}
+                    </p>
+                )}
                 <Button
-                    variant='outline'
-                    className='w-full'
-                    type='button'
-                    onClick={signInWithGoogle}
+                    disabled={isLoading}
+                    type='submit'
+                    className='mt-1 h-12 text-base sm:h-11 sm:text-[15px]'
                 >
-                    Continue with Google
+                    {isLoading ? 'Signing in…' : 'Sign in'}
                 </Button>
-                <hr />
-                <div className='flex items-center justify-center gap-2'>
-                    <p className='text-sm'>Don&apos;t have an account?</p>
+                <p className='text-center text-sm text-ink-muted'>
+                    New to Pasok?{' '}
                     <Link
                         href='/sign-up'
-                        className='text-sm hover:text-slate-500 hover:underline'
+                        className='font-semibold text-brand no-underline hover:text-brand-dark'
                     >
-                        Register here
+                        Create an account
                     </Link>
-                </div>
+                </p>
             </form>
         </Form>
     );
