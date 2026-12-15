@@ -1,16 +1,15 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { GeistSans } from 'geist/font/sans';
 import AuthProvider from '@/provider/AuthProvider';
 import { Toaster } from '@/components/ui/toaster';
 import ReactQueryProvider from '@/provider/ReactQueryProvider';
 import NextTopLoader from 'nextjs-toploader';
 
-const inter = Inter({ subsets: ['latin'] });
-
 export const metadata: Metadata = {
-    title: 'JOBSEEK',
-    description: 'Explore the jobs here.',
+    title: { default: 'Pasok', template: '%s · Pasok' },
+    description:
+        'Find work in the Philippines and see where every application stands.',
 };
 
 type Props = {
@@ -19,9 +18,9 @@ type Props = {
 
 export default function RootLayout({ children }: Props) {
     return (
-        <html lang='en'>
-            <body className={inter.className}>
-                <NextTopLoader color='#2563eb' />
+        <html lang='en' className={GeistSans.variable}>
+            <body>
+                <NextTopLoader color='#1D5FD1' showSpinner={false} height={2} />
                 <AuthProvider>
                     <ReactQueryProvider>{children}</ReactQueryProvider>
                 </AuthProvider>
