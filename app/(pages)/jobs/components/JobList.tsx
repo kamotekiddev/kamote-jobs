@@ -1,6 +1,5 @@
 'use client';
 
-import { useSession } from 'next-auth/react';
 import { SearchX } from 'lucide-react';
 import { useFetchJobPosts } from '@/hooks/useJobPosts';
 import { JobPostListItem } from '@/types/jobPost';
@@ -15,10 +14,10 @@ import { plural } from '@/lib/format';
 
 type Props = {
     initialJobListItems?: JobPostListItem[];
+    viewerId?: string;
 };
 
-const JobList = ({ initialJobListItems = [] }: Props) => {
-    const { data: session } = useSession();
+const JobList = ({ initialJobListItems = [], viewerId }: Props) => {
     const { searchQuery, clearSearchQuery } = useSearchTextStore();
     const debouncedSearchText = useDebounce(searchQuery, 200);
     const query = debouncedSearchText.trim();
@@ -72,9 +71,9 @@ const JobList = ({ initialJobListItems = [] }: Props) => {
                         <JobRow
                             key={job.id}
                             jobPost={job}
-                            isSaved={job.savedByUserIds.includes(
-                                session?.user.id
-                            )}
+                            isSaved={
+                                !!viewerId && job.savedByUserIds.includes(viewerId)
+                            }
                         />
                     ))}
                 </div>

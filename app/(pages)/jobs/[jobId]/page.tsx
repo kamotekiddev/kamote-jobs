@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import getJobListById from '@/actions/getJobListById';
+import getCurrentUser from '@/actions/getCurrentUser';
 import EmptyState from '@/components/EmptyState';
 import JobPost from './components/JobPost';
 
@@ -15,7 +16,7 @@ export const generateMetadata = async ({ params: { jobId } }: Props) => {
 };
 
 const JobId = async ({ params: { jobId } }: Props) => {
-    const { jobPost } = await getJobListById(jobId);
+    const [{ jobPost }, user] = await Promise.all([getJobListById(jobId), getCurrentUser()]);
 
     if (!jobPost)
         return (
@@ -33,7 +34,7 @@ const JobId = async ({ params: { jobId } }: Props) => {
             />
         );
 
-    return <JobPost initialJobPost={jobPost} />;
+    return <JobPost initialJobPost={jobPost} viewerId={user?.id} />;
 };
 
 export default JobId;

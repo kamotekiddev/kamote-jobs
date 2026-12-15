@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -23,14 +24,25 @@ const SaveJobButton = ({
     className,
 }: Props) => {
     const router = useRouter();
-    const { mutate, isLoading, variables } = useSaveUnsavePost();
-    const saved = isLoading ? variables?.action === 'save' : isSaved;
+    const { mutate } = useSaveUnsavePost();
+    // Show the new state at once and hold it until the refetched data agrees.
+    const [pending, setPending] = useState<boolean | null>(null);
+    useEffect(() => {
+        if (pending !== null && pending === isSaved) setPending(null);
+    }, [pending, isSaved]);
+    const saved = pending ?? isSaved;
 
-    const toggle = () =>
+    const toggle = () => {
+        const next = !saved;
+        setPending(next);
         mutate(
-            { action: saved ? 'unsave' : 'save', postId },
-            { onSuccess: () => router.refresh() }
+            { action: next ? 'save' : 'unsave', postId },
+            {
+                onSuccess: () => router.refresh(),
+                onError: () => setPending(null),
+            }
         );
+    };
 
     const icon = (
         <Bookmark

@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { ChevronLeft } from 'lucide-react';
 import { FullJobPost } from '@/types/jobPost';
 import CompanyTile from '@/components/CompanyTile';
@@ -17,20 +16,18 @@ import AboutJob from './AboutJob';
 import ApplyToJobModal from './ApplyToJobModal';
 import CancelJobApplicationModal from './CancelJobApplicationModal';
 
-type Props = { jobPost: FullJobPost };
+type Props = { jobPost: FullJobPost; viewerId?: string };
 
-const SeekerJobView = ({ jobPost }: Props) => {
-    const { data: session } = useSession();
+const SeekerJobView = ({ jobPost, viewerId }: Props) => {
     const [applyOpen, setApplyOpen] = useState(false);
     const [withdrawOpen, setWithdrawOpen] = useState(false);
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
 
-    const userId = session?.user.id;
-    const isSaved = jobPost.savedByUserIds.includes(userId);
+    const isSaved = !!viewerId && jobPost.savedByUserIds.includes(viewerId);
     const myApplication = jobPost.jobApplications.find(
-        (application) => application.userId === userId
+        (application) => !!viewerId && application.userId === viewerId
     );
     const applicantCount = jobPost.jobApplications.length;
     const canWithdraw =

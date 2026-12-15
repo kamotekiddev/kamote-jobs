@@ -26,7 +26,7 @@ const Jobs = async () => {
 
     return (
         <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7'>
-            <JobList initialJobListItems={jobPosts} />
+            <JobList initialJobListItems={jobPosts} viewerId={user?.id} />
             <SeekerSidePanel
                 applications={jobApplications}
                 savedCount={saved.length}
