@@ -1,25 +1,26 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
 import { useFetchJobpostById } from '@/hooks/useJobPosts';
 import { FullJobPost } from '@/types/jobPost';
-import JobInfo from './JobInfo';
-import AboutJob from './AboutJob';
-import JobApplicationList from './JobApplicationList';
+import SeekerJobView from './SeekerJobView';
+import OwnerJobView from './OwnerJobView';
 
 type Props = { initialJobPost: FullJobPost };
 
 const JobPost = ({ initialJobPost }: Props) => {
-    const { data: jobPost } = useFetchJobpostById({
+    const { data: session } = useSession();
+    const { data: jobPost = initialJobPost } = useFetchJobpostById({
         id: initialJobPost.id,
         data: initialJobPost,
     });
 
-    return (
-        <>
-            <JobInfo jobPost={jobPost} />
-            <JobApplicationList jobPost={jobPost} />
-            <AboutJob jobPost={jobPost} />
-        </>
+    const isMyPost = !!session && jobPost.userId === session.user.id;
+
+    return isMyPost ? (
+        <OwnerJobView jobPost={jobPost} />
+    ) : (
+        <SeekerJobView jobPost={jobPost} />
     );
 };
 

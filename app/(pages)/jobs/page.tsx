@@ -1,22 +1,37 @@
 import { redirect } from 'next/navigation';
 import getJobList from '@/actions/getJobsList';
-import JobList from './components/JobList';
-import EmptyState from '@/components/EmptyState';
+import getMyJobApplications from '@/actions/getMyJobApplications';
+import getSavedJobList from '@/actions/getSavedJobList';
 import getCurrentUser from '@/actions/getCurrentUser';
-import SearchBox from '@/components/SearchBox';
+import EmptyState from '@/components/EmptyState';
+import JobList from './components/JobList';
+import SeekerSidePanel from './components/SeekerSidePanel';
+
+export const metadata = { title: 'Find jobs' };
 
 const Jobs = async () => {
     const user = await getCurrentUser();
-    const { jobPosts, error } = await getJobList();
-
     if (user && user.role === 'recruiter') redirect('/analytics');
-    if (error) return <EmptyState title={error} />;
+
+    const [{ jobPosts, error }, { jobApplications = [] }, { jobList: saved = [] }] =
+        await Promise.all([getJobList(), getMyJobApplications(), getSavedJobList()]);
+
+    if (error)
+        return (
+            <EmptyState
+                title="We couldn't load jobs."
+                description='Refresh the page to try again.'
+            />
+        );
 
     return (
-        <section className='space-y-4 p-2'>
-            {user?.role === 'jobseeker' && <SearchBox />}
+        <div className='grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-7'>
             <JobList initialJobListItems={jobPosts} />
-        </section>
+            <SeekerSidePanel
+                applications={jobApplications}
+                savedCount={saved.length}
+            />
+        </div>
     );
 };
 

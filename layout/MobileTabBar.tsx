@@ -4,11 +4,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import NavIcon from './NavIcon';
-import { isNavActive, navItems, type Role } from './navItems';
+import { isJobDetailPath, isNavActive, navItems, type Role } from './navItems';
 
 /** Phone navigation: three tabs pinned to the bottom of the screen. */
 const MobileTabBar = ({ role }: { role: Role }) => {
     const pathname = usePathname();
+
+    // These pages pin their own action bar to the bottom instead.
+    const hasActionBar =
+        (role === 'jobseeker' && isJobDetailPath(pathname)) ||
+        pathname === '/jobs/create';
+    if (hasActionBar) return null;
 
     return (
         <nav

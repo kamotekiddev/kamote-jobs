@@ -26,12 +26,13 @@ export const navItems: Record<Role, NavItem[]> = {
 
 const sectionRoutes = ['/jobs/saved', '/jobs/my-job-applications', '/jobs/owned', '/jobs/create'];
 
+export const isJobDetailPath = (pathname: string) =>
+    pathname.startsWith('/jobs/') &&
+    !sectionRoutes.some((route) => pathname.startsWith(route));
+
 /** A job detail page (/jobs/:id) belongs to Find jobs for jobseekers and to My posts for recruiters. */
 export const isNavActive = (href: string, pathname: string, role: Role) => {
     if (pathname === href) return true;
-    const isJobDetail =
-        pathname.startsWith('/jobs/') &&
-        !sectionRoutes.some((route) => pathname.startsWith(route));
-    if (!isJobDetail) return false;
+    if (!isJobDetailPath(pathname)) return false;
     return role === 'jobseeker' ? href === '/jobs' : href === '/jobs/owned';
 };

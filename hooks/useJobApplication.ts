@@ -43,8 +43,12 @@ export const useCreateJobApplication = <T>() => {
     return useMutation<Response, AxiosError, { data: T; id: string }>(
         ({ id, data }) => axios.post(`/api/job-posts/${id}/apply`, data),
         {
-            onSettled: () =>
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] }),
+            onSettled: () => {
+                queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
+                queryClient.invalidateQueries({
+                    queryKey: [JobApplcationQueryKey.many],
+                });
+            },
         }
     );
 };
@@ -59,8 +63,12 @@ export const useCancelJobApplication = () => {
         ({ jobId, applicationId }) =>
             axios.delete(`/api/job-posts/${jobId}/cancel/${applicationId}`),
         {
-            onSettled: () =>
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] }),
+            onSettled: () => {
+                queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
+                queryClient.invalidateQueries({
+                    queryKey: [JobApplcationQueryKey.many],
+                });
+            },
         }
     );
 };
