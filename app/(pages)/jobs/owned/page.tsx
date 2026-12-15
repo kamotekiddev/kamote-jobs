@@ -1,24 +1,28 @@
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-
+import { redirect } from 'next/navigation';
 import getMyJobList from '@/actions/getMyJoblist';
+import getCurrentUser from '@/actions/getCurrentUser';
+import EmptyState from '@/components/EmptyState';
 import OwnedJobList from './components/OwnedJobList';
-import HiringStatusFilter from '@/components/HiringStatusFilter';
+
+export const metadata = { title: 'My posts' };
 
 const OwnedJobs = async () => {
-    const { jobList } = await getMyJobList();
+    const user = await getCurrentUser();
+    if (user && user.role !== 'recruiter') redirect('/jobs');
+
+    const { jobList, error } = await getMyJobList();
+
+    if (error)
+        return (
+            <EmptyState
+                title="We couldn't load your posts."
+                description='Refresh the page to try again.'
+            />
+        );
 
     return (
-        <section className='overflow-auto p-2 scrollbar-hide'>
-            <div className='space-y-4'>
-                <header className='flex items-center gap-2'>
-                    <HiringStatusFilter />
-                    <Link href='/jobs/create'>
-                        <Button size='sm'>Create</Button>
-                    </Link>
-                </header>
-                <OwnedJobList initialJobList={jobList} />
-            </div>
+        <section className='flex flex-col gap-3 sm:gap-4'>
+            <OwnedJobList initialJobList={jobList} />
         </section>
     );
 };

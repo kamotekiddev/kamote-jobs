@@ -37,3 +37,14 @@ export const longDate = (value: DateLike) => {
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
     `${count} ${count === 1 ? one : many}`;
+
+/** "today", "yesterday", then "Dec 9". */
+export const dayLabel = (value: DateLike, now = new Date()) => {
+    const date = toDate(value);
+    if (!date) return '';
+    const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.round((startOf(now) - startOf(date)) / 86400000);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    return shortDate(date, now);
+};

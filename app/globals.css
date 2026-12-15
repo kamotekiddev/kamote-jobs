@@ -39,3 +39,22 @@
         scrollbar-width: thin;
     }
 }
+
+/* TinyMCE inside Post a job: drop its own frame, match the toolbar to the app. */
+@layer components {
+    .pasok-editor .tox.tox-tinymce {
+        border: 0;
+        border-radius: 0;
+    }
+    .pasok-editor .tox .tox-editor-header {
+        border-top: 1px solid theme('colors.line.DEFAULT');
+        border-bottom: 1px solid theme('colors.line.DEFAULT');
+        box-shadow: none;
+        padding: 0;
+    }
+    .pasok-editor .tox .tox-toolbar,
+    .pasok-editor .tox .tox-toolbar__primary,
+    .pasok-editor .tox .tox-toolbar-overlord {
+        background: #f9fafb;
+    }
+}
