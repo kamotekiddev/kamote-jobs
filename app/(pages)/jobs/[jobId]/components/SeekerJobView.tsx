@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { ChevronLeft } from 'lucide-react';
 import { FullJobPost } from '@/types/jobPost';
@@ -22,6 +23,9 @@ const SeekerJobView = ({ jobPost }: Props) => {
     const { data: session } = useSession();
     const [applyOpen, setApplyOpen] = useState(false);
     const [withdrawOpen, setWithdrawOpen] = useState(false);
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const pathname = usePathname();
 
     const userId = session?.user.id;
     const isSaved = jobPost.savedByUserIds.includes(userId);
@@ -38,6 +42,14 @@ const SeekerJobView = ({ jobPost }: Props) => {
         : 'Be the first to apply';
 
     const contact = jobPost.user;
+
+    // Saved jobs links here with ?apply=1 to open the form straight away.
+    const wantsToApply = searchParams.get('apply') === '1';
+    useEffect(() => {
+        if (!wantsToApply) return;
+        if (jobPost.isHiring && !myApplication) setApplyOpen(true);
+        router.replace(pathname, { scroll: false });
+    }, [wantsToApply, jobPost.isHiring, myApplication, router, pathname]);
 
     return (
         <>
