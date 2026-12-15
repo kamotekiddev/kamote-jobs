@@ -12,7 +12,7 @@ const Layout = async ({ children }: Props) => {
 
     return (
         <RootLayout>
-            <main className='mx-auto grid h-full w-full max-w-4xl items-start gap-4 p-4'>
+            <main className='mx-auto w-full max-w-[1280px] px-4 py-5 md:px-10 md:py-8'>
                 {children}
             </main>
         </RootLayout>
