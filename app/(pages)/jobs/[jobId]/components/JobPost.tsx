@@ -2,24 +2,23 @@
 
 import { useFetchJobpostById } from '@/hooks/useJobPosts';
 import { FullJobPost } from '@/types/jobPost';
-import JobInfo from './JobInfo';
-import AboutJob from './AboutJob';
-import JobApplicationList from './JobApplicationList';
+import SeekerJobView from './SeekerJobView';
+import OwnerJobView from './OwnerJobView';
 
-type Props = { initialJobPost: FullJobPost };
+type Props = { initialJobPost: FullJobPost; viewerId?: string; viewerRole?: string | null };
 
-const JobPost = ({ initialJobPost }: Props) => {
-    const { data: jobPost } = useFetchJobpostById({
+const JobPost = ({ initialJobPost, viewerId, viewerRole }: Props) => {
+    const { data: jobPost = initialJobPost } = useFetchJobpostById({
         id: initialJobPost.id,
         data: initialJobPost,
     });
 
-    return (
-        <>
-            <JobInfo jobPost={jobPost} />
-            <JobApplicationList jobPost={jobPost} />
-            <AboutJob jobPost={jobPost} />
-        </>
+    const isMyPost = !!viewerId && jobPost.userId === viewerId;
+
+    return isMyPost ? (
+        <OwnerJobView jobPost={jobPost} />
+    ) : (
+        <SeekerJobView jobPost={jobPost} viewerId={viewerId} viewerRole={viewerRole} />
     );
 };
 

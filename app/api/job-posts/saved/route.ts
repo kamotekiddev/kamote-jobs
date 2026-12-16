@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import getErrorMessage from '@/lib/getErrorMessage';
 import client from '@/lib/prismadb';
+import { publicUserSelect } from '@/lib/userSelect';
 
 export async function GET(req: NextRequest) {
     try {
@@ -21,8 +22,7 @@ export async function GET(req: NextRequest) {
                 savedByUserIds: { hasSome: [user.id] },
             },
             include: {
-                user: true,
-                savedByUsers: true,
+                user: { select: publicUserSelect },
             },
             orderBy: { createdAt: 'desc' },
         });

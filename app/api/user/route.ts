@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import getErrorMessage from '@/lib/getErrorMessage';
 import getCurrentUser from '@/actions/getCurrentUser';
+import { isRole } from '@/layout/navItems';
 import client from '@/lib/prismadb';
 
 export async function PUT(req: NextRequest) {
@@ -15,15 +16,24 @@ export async function PUT(req: NextRequest) {
                 { status: 401 }
             );
 
-        if (!role)
+        if (!isRole(role))
             return NextResponse.json(
-                { message: 'Invalid Data' },
+                { message: 'Choose jobseeker or recruiter' },
                 { status: 400 }
+            );
+
+        // A role is chosen once; changing it later would orphan the user's
+        // applications or posts.
+        if (isRole(user.role))
+            return NextResponse.json(
+                { message: 'Role already chosen' },
+                { status: 409 }
             );
 
         const updatedUser = await client.user.update({
             where: { id: user.id },
             data: { role },
+            select: { id: true, name: true, email: true, image: true, role: true },
         });
 
         return NextResponse.json(updatedUser);

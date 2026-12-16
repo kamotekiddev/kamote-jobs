@@ -1,3 +1,7 @@
+# Pasok
+
+A two-sided job board for the Philippines: jobseekers find work and follow each application from Applied to Hired; recruiters post jobs and move applicants through that pipeline. The design system is in [DESIGN.md](DESIGN.md) and the product context in [PRODUCT.md](PRODUCT.md).
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
@@ -16,7 +20,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) with the self-hosted [Geist](https://vercel.com/font) font from the `geist` package.
 
 ## Learn More
 

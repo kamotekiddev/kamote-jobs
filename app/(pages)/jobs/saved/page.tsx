@@ -1,25 +1,39 @@
 import { redirect } from 'next/navigation';
 import getSavedJobList from '@/actions/getSavedJobList';
-import SavedJobList from './components/SavedJobList';
-import EmptyState from '@/components/EmptyState';
+import getMyJobApplications from '@/actions/getMyJobApplications';
 import getCurrentUser from '@/actions/getCurrentUser';
-import HiringStatusFilter from '@/components/HiringStatusFilter';
+import EmptyState from '@/components/EmptyState';
+import SavedJobList from './components/SavedJobList';
+
+export const metadata = { title: 'Saved jobs' };
 
 const SavedJobs = async () => {
     const user = await getCurrentUser();
-    const { jobList, error } = await getSavedJobList();
-
-    if (error) return <EmptyState title={error} />;
     if (user && user.role === 'recruiter') redirect('/analytics');
 
+    const [{ jobList, error }, { jobApplications = [] }] = await Promise.all([
+        getSavedJobList(),
+        getMyJobApplications(),
+    ]);
+
+    if (error)
+        return (
+            <EmptyState
+                title="We couldn't load your saved jobs."
+                description='Refresh the page to try again.'
+            />
+        );
+
     return (
-        <section className='overflow-auto p-2 scrollbar-hide'>
-            <div className='space-y-4'>
-                <header>
-                    <HiringStatusFilter />
-                </header>
-                <SavedJobList initialJobList={jobList} />
-            </div>
+        <section className='mx-auto flex w-full max-w-[880px] flex-col gap-3 sm:gap-4'>
+            <SavedJobList
+                initialJobList={jobList}
+                myApplications={jobApplications.map((a) => ({
+                    jobPostId: a.jobPostId,
+                    status: a.status,
+                    createdAt: a.createdAt,
+                }))}
+            />
         </section>
     );
 };

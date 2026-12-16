@@ -1,7 +1,7 @@
-import { JobApplication, JobPost, User } from '@prisma/client';
-import { FullJobPost, JobPostListItem } from './jobPost';
+import { JobApplication, JobPost } from '@prisma/client';
+import { ApplicantUser } from '@/lib/userSelect';
 
 export type FullJobApplication = JobApplication & {
-    user: User;
+    user: ApplicantUser;
     jobPost: JobPost;
 };

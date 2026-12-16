@@ -1,3 +1,60 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-ink antialiased;
+    }
+
+    ::selection {
+        @apply bg-brand-ring text-ink;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-white;
+    }
+
+    input,
+    textarea {
+        caret-color: theme('colors.brand.DEFAULT');
+    }
+
+    a {
+        text-underline-offset: 3px;
+    }
+
+    /* Counts and dates line up in lists and the dashboard. */
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    * {
+        scrollbar-color: theme('colors.line.strong') transparent;
+        scrollbar-width: thin;
+    }
+}
+
+/* TinyMCE inside Post a job: drop its own frame, match the toolbar to the app. */
+@layer components {
+    .pasok-editor .tox.tox-tinymce {
+        border: 0;
+        border-radius: 0;
+    }
+    .pasok-editor .tox .tox-editor-header {
+        border-top: 1px solid theme('colors.line.DEFAULT');
+        border-bottom: 1px solid theme('colors.line.DEFAULT');
+        box-shadow: none;
+        padding: 0;
+    }
+    .pasok-editor .tox .tox-toolbar,
+    .pasok-editor .tox .tox-toolbar__primary,
+    .pasok-editor .tox .tox-toolbar-overlord {
+        background: #f9fafb;
+    }
+}

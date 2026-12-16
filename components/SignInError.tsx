@@ -1,19 +1,18 @@
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { BiSolidErrorCircle } from 'react-icons/bi';
+import { AlertCircle } from 'lucide-react';
 
 const errors: Record<string, string> = {
-    Signin: 'Try signing with a different account.',
-    OAuthSignin: 'Try signing with a different account.',
-    OAuthCallback: 'Try signing with a different account.',
-    OAuthCreateAccount: 'Try signing with a different account.',
-    EmailCreateAccount: 'Try signing with a different account.',
-    Callback: 'Try signing with a different account.',
+    Signin: 'Try signing in with a different account.',
+    OAuthSignin: 'Try signing in with a different account.',
+    OAuthCallback: 'Try signing in with a different account.',
+    OAuthCreateAccount: 'Try signing in with a different account.',
+    EmailCreateAccount: 'Try signing in with a different account.',
+    Callback: 'Try signing in with a different account.',
     OAuthAccountNotLinked:
-        'To confirm your identity, sign in with the same account you used originally.',
+        'This email already has an account. Sign in the way you did the first time.',
     EmailSignin: 'Check your email address.',
     CredentialsSignin:
-        'Sign in failed. Check the details you provided are correct.',
-    default: 'Unable to sign in.',
+        "That email and password don't match. Try again or continue with Google.",
+    default: "We couldn't sign you in. Try again.",
 };
 
 interface Props {
@@ -23,13 +22,14 @@ interface Props {
 const SignInError = ({ error }: Props) => {
     if (!error) return null;
 
-    const errorMessage = error && (errors[error] ?? errors.default);
     return (
-        <Alert variant='destructive'>
-            <BiSolidErrorCircle className='h-4 w-4' />
-            <AlertTitle>Sign In Error</AlertTitle>
-            <AlertDescription>{errorMessage}</AlertDescription>
-        </Alert>
+        <p
+            role='alert'
+            className='flex items-start gap-2.5 rounded-lg border border-danger-edge/30 bg-danger-tint/60 px-3.5 py-3 text-sm text-status-rejected-fg'
+        >
+            <AlertCircle className='mt-0.5 h-4 w-4 shrink-0' aria-hidden='true' />
+            {errors[error] ?? errors.default}
+        </p>
     );
 };
 

@@ -24,13 +24,36 @@ export async function POST(req: NextRequest, { params }: Params) {
                 { status: 400 }
             );
 
+        if (user.role !== 'jobseeker')
+            return NextResponse.json(
+                { message: 'Only jobseekers can apply' },
+                { status: 403 }
+            );
+
+        const jobPost = await client.jobPost.findUnique({
+            where: { id: params.jobId },
+            select: { userId: true, isHiring: true },
+        });
+        if (!jobPost)
+            return NextResponse.json({ message: 'Job post not found' }, { status: 404 });
+        if (jobPost.userId === user.id)
+            return NextResponse.json(
+                { message: "You can't apply to your own job post" },
+                { status: 403 }
+            );
+        if (!jobPost.isHiring)
+            return NextResponse.json(
+                { message: 'This job is no longer taking applications' },
+                { status: 409 }
+            );
+
         const existingApplication = await client.jobApplication.findFirst({
             where: { jobPostId: params.jobId, userId: user.id },
         });
 
         if (existingApplication)
             return NextResponse.json(
-                { message: 'Already sent and application' },
+                { message: 'You already applied to this job' },
                 { status: 400 }
             );
 

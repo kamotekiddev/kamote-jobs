@@ -1,31 +1,27 @@
-import getCurrentUser from '@/actions/getCurrentUser';
-import UserAvatar from '@/components/UserAvatar';
-import JobSeekerNavigation from './JobSeekerNavigation';
-import RecruitersNavigation from './RecruitersNavigation';
+import UserAvatar, { type AvatarUser } from '@/components/UserAvatar';
 import Logo from '@/components/Logo';
+import DesktopNav from './DesktopNav';
+import type { Role } from './navItems';
 
-const UserNavigationMap: Record<string, any> = {
-    jobseeker: <JobSeekerNavigation />,
-    recruiter: <RecruitersNavigation />,
-};
+type Props = { user: AvatarUser | null; role?: Role };
 
-const Header = async () => {
-    const user = await getCurrentUser();
-    const userNavigation = user?.role && UserNavigationMap[user?.role];
-
-    return (
-        <header className='sticky top-0 z-50 bg-white shadow-sm'>
-            <div className='mx-auto flex max-w-4xl items-center justify-between gap-10 p-4 px-6'>
-                <div className='flex flex-1 items-center'>
-                    <Logo />
-                </div>
-                <div className='flex items-center gap-4'>
-                    {userNavigation}
-                    <UserAvatar user={user!} />
-                </div>
+const Header = ({ user, role }: Props) => (
+    <header className='sticky top-0 z-40 border-b border-line bg-white'>
+        <div className='mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-6 px-4 md:h-16 md:px-10'>
+            <div className='flex items-center gap-2'>
+                <Logo href={role === 'recruiter' ? '/analytics' : '/jobs'} />
+                {role === 'recruiter' && (
+                    <span className='ml-1 rounded-md bg-line-soft px-2 py-[3px] text-[11px] font-semibold text-ink-muted md:text-xs'>
+                        Recruiter
+                    </span>
+                )}
             </div>
-        </header>
-    );
-};
+            <div className='flex items-center gap-3'>
+                {role && <DesktopNav role={role} />}
+                <UserAvatar user={user} />
+            </div>
+        </div>
+    </header>
+);
 
 export default Header;

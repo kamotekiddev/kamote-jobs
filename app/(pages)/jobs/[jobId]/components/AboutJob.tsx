@@ -1,39 +1,31 @@
-import React from 'react';
-import parse, {
-    DOMNode,
-    Element,
-    HTMLReactParserOptions,
-    attributesToProps,
-    domToReact,
-} from 'html-react-parser';
-import { FullJobPost } from '@/types/jobPost';
+import parse, { Element, HTMLReactParserOptions } from 'html-react-parser';
+import { cn } from '@/lib/utils';
 
 type Props = {
-    jobPost?: FullJobPost;
+    content?: string;
+    className?: string;
 };
 
+// The editor saves inline styles (justified text, fixed fonts). Drop them so
+// every description reads in the app's own type.
 const options: HTMLReactParserOptions = {
-    replace: (n) => {
-        const node = n as Element;
-
-        if (node.attribs && node.attribs.style) {
-            const props = attributesToProps(node.attribs);
-            const children = domToReact(node.children as DOMNode[], options);
-            return React.createElement(node.name, props, children);
-        }
+    replace: (node) => {
+        if (node instanceof Element && node.attribs?.style)
+            delete node.attribs.style;
     },
 };
 
-const AboutJob = ({ jobPost }: Props) => {
-    const aboutSection = parse(jobPost?.content || '', options);
-
-    return (
-        <div className='rounded-lg border bg-white p-4 shadow-sm'>
-            <article className='prose prose-p:m-0 prose-headings:m-0 prose-headings:mb-2 prose-p:leading-tight prose-li:leading-tight prose-p:mb-2'>
-                {aboutSection}
-            </article>
+const AboutJob = ({ content = '', className }: Props) => (
+    <article
+        className={cn(
+            'rounded-card border border-line bg-white p-5 sm:px-8 sm:py-7',
+            className
+        )}
+    >
+        <div className='prose max-w-[68ch] text-[15px] leading-[1.65] text-ink-2 prose-headings:mb-2 prose-headings:mt-6 prose-headings:text-[17px] prose-headings:font-semibold prose-headings:text-ink first:prose-headings:mt-0 prose-p:my-0 prose-p:mb-5 prose-a:text-brand prose-strong:text-ink prose-ul:my-0 prose-ul:mb-5 prose-ul:pl-5 prose-ol:my-0 prose-ol:mb-5 prose-li:my-1 prose-li:marker:text-ink-faint sm:prose-headings:text-lg [&>*:first-child]:mt-0 [&>*:last-child]:mb-0'>
+            {parse(content, options)}
         </div>
-    );
-};
+    </article>
+);
 
 export default AboutJob;

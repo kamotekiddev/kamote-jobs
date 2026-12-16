@@ -1,6 +1,7 @@
 import getErrorMessage from '@/lib/getErrorMessage';
 import getCurrentUser from './getCurrentUser';
 import client from '@/lib/prismadb';
+import { applicantUserSelect } from '@/lib/userSelect';
 
 const getMyJobApplications = async () => {
     try {
@@ -11,7 +12,7 @@ const getMyJobApplications = async () => {
             where: { userId: user.id },
             include: {
                 jobPost: true,
-                user: true,
+                user: { select: applicantUserSelect },
             },
             orderBy: { createdAt: 'desc' },
         });

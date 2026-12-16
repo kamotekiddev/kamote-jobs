@@ -1,23 +1,30 @@
 import { redirect } from 'next/navigation';
 import getMyJobApplications from '@/actions/getMyJobApplications';
-import JobApplicationList from './components/JobApplications';
-import EmptyState from '@/components/EmptyState';
 import getCurrentUser from '@/actions/getCurrentUser';
-import JobApplicationFilter from './components/JobApplicationFilter';
+import EmptyState from '@/components/EmptyState';
+import JobApplicationList from './components/JobApplications';
+
+export const metadata = { title: 'My applications' };
 
 const MyJobApplications = async () => {
     const user = await getCurrentUser();
-    const { jobApplications, error } = await getMyJobApplications();
-
     if (user && user.role === 'recruiter') redirect('/analytics');
 
-    if (error) return <EmptyState title={error} />;
+    const { jobApplications, error } = await getMyJobApplications();
+
+    if (error)
+        return (
+            <EmptyState
+                title="We couldn't load your applications."
+                description='Refresh the page to try again.'
+            />
+        );
 
     return (
-        <section className='space-y-4 p-2'>
-            <header>
-                <JobApplicationFilter />
-            </header>
+        <section className='mx-auto flex w-full max-w-[1000px] flex-col gap-3 sm:gap-4'>
+            <h1 className='text-title-sm font-bold sm:text-title-lg'>
+                My applications
+            </h1>
             <JobApplicationList initialJobApplications={jobApplications} />
         </section>
     );

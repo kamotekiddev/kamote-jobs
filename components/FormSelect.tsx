@@ -11,16 +11,17 @@ type Props = {
     label: string;
     error?: string;
     value: string;
+    placeholder?: string;
     data: { label: string; value: string }[];
     onChange: (value: string) => void;
 };
 
-const FormSelect = ({ error, value, onChange, label, data = [] }: Props) => (
+const FormSelect = ({ error, value, onChange, label, placeholder = 'Choose one', data = [] }: Props) => (
     <FormItem className='w-full'>
         <FormLabel>{label}</FormLabel>
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger>
-                <SelectValue placeholder='Theme' />
+            <SelectTrigger aria-invalid={!!error}>
+                <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>
                 {data.map((d) => (
