@@ -43,6 +43,9 @@ const applyErrorMessage = (error: unknown) => {
     if (status === 400 && /already/i.test(data?.message ?? ''))
         return 'You already applied to this job. Find it under Applications.';
     if (status === 400) return 'Check your contact number and email, then try again.';
+    if (status === 409) return 'This job just stopped taking applications.';
+    if (status === 404) return 'This job is no longer on Pasok.';
+    if (status === 403) return 'You can’t apply to your own job post.';
     return "We couldn't send your application. Try again.";
 };
 
