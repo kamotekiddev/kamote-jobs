@@ -33,7 +33,10 @@ const JobRow = ({ jobPost, isSaved }: Props) => {
                 </Link>
                 <p className='mt-0.5 truncate text-[13px] text-ink-muted sm:text-sm'>
                     {jobPost.companyName} · {jobPost.location}
-                    <span className='hidden sm:inline'> · {ago}</span>
+                    <span className='hidden sm:inline' suppressHydrationWarning>
+                        {' · '}
+                        {ago}
+                    </span>
                 </p>
             </div>
             <div className='col-span-3 row-start-2 flex items-center gap-1.5 sm:col-span-1 sm:col-start-2 sm:self-start'>
@@ -46,7 +49,11 @@ const JobRow = ({ jobPost, isSaved }: Props) => {
                 <span className='hidden sm:inline-flex'>
                     <HiringPill isHiring={jobPost.isHiring} />
                 </span>
-                <span className='ml-auto text-xs font-medium text-ink-subtle sm:hidden'>
+                {/* Relative times can tick over between server render and hydration. */}
+                <span
+                    className='ml-auto text-xs font-medium text-ink-subtle sm:hidden'
+                    suppressHydrationWarning
+                >
                     {ago}
                 </span>
             </div>
