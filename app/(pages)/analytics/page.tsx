@@ -38,7 +38,7 @@ const Dashboard = async () => {
     const user = await getCurrentUser();
     if (user && user.role !== 'recruiter') redirect('/jobs');
 
-    const [analytics, { jobList: posts = [] }] = await Promise.all([
+    const [analytics, { jobList: posts = [], error: postsError }] = await Promise.all([
         getAnalytics(),
         getMyJobList(),
     ]);
@@ -86,7 +86,12 @@ const Dashboard = async () => {
                 />
             </dl>
 
-            {posts.length === 0 ? (
+            {postsError ? (
+                <EmptyState
+                    title="We couldn't load your job posts."
+                    description='Refresh the page to try again.'
+                />
+            ) : posts.length === 0 ? (
                 <EmptyState
                     icon={<FilePlus2 className='h-5 w-5' aria-hidden='true' />}
                     title='Post your first job'
