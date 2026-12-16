@@ -24,6 +24,12 @@ export async function POST(req: NextRequest, { params }: Params) {
                 { status: 400 }
             );
 
+        if (user.role !== 'jobseeker')
+            return NextResponse.json(
+                { message: 'Only jobseekers can apply' },
+                { status: 403 }
+            );
+
         const jobPost = await client.jobPost.findUnique({
             where: { id: params.jobId },
             select: { userId: true, isHiring: true },

@@ -35,7 +35,7 @@ const JobId = async ({ params: { jobId } }: Props) => {
             />
         );
 
-    return <JobPost initialJobPost={jobPost} viewerId={user?.id} />;
+    return <JobPost initialJobPost={jobPost} viewerId={user?.id} viewerRole={user?.role} />;
 };
 
 export default JobId;

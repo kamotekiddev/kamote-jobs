@@ -16,9 +16,15 @@ import AboutJob from './AboutJob';
 import ApplyToJobModal from './ApplyToJobModal';
 import CancelJobApplicationModal from './CancelJobApplicationModal';
 
-type Props = { jobPost: FullJobPost; viewerId?: string };
+type Props = {
+    jobPost: FullJobPost;
+    viewerId?: string;
+    viewerRole?: string | null;
+};
 
-const SeekerJobView = ({ jobPost, viewerId }: Props) => {
+/** A job as anyone but its recruiter sees it. Other recruiters get it read-only. */
+const SeekerJobView = ({ jobPost, viewerId, viewerRole }: Props) => {
+    const isRecruiter = viewerRole === 'recruiter';
     const [applyOpen, setApplyOpen] = useState(false);
     const [withdrawOpen, setWithdrawOpen] = useState(false);
     const searchParams = useSearchParams();
@@ -55,16 +61,22 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                     href='/jobs'
                     className='-ml-1 flex items-center gap-1.5 rounded-md px-1 py-1 text-sm font-medium text-ink-muted no-underline hover:text-ink'
                 >
-                    <ChevronLeft className='h-4 w-4' strokeWidth={2.2} aria-hidden='true' />
+                    <ChevronLeft
+                        className='h-4 w-4'
+                        strokeWidth={2.2}
+                        aria-hidden='true'
+                    />
                     Back to jobs
                 </Link>
-                <SaveJobButton
-                    postId={jobPost.id}
-                    jobTitle={jobPost.jobTitle}
-                    isSaved={isSaved}
-                    variant='icon'
-                    className='-mr-2 md:hidden'
-                />
+                {!isRecruiter && (
+                    <SaveJobButton
+                        postId={jobPost.id}
+                        jobTitle={jobPost.jobTitle}
+                        isSaved={isSaved}
+                        variant='icon'
+                        className='-mr-2 md:hidden'
+                    />
+                )}
             </div>
             <div className='grid items-start gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-6'>
                 <section className='flex flex-col gap-3 rounded-card border border-line bg-white p-[18px] sm:flex-row sm:gap-5 sm:p-7 lg:col-start-1 lg:row-start-1'>
@@ -93,56 +105,72 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                     </div>
                 </section>
 
-                <aside className='flex flex-col gap-3 md:gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24'>
-                    <section className='hidden flex-col gap-2.5 rounded-card border border-line bg-white p-5 md:flex'>
-                        {myApplication ? (
-                            <div className='flex flex-col gap-1.5 pb-1'>
-                                <div className='flex items-center justify-between gap-3'>
-                                    <span className='text-[15px] font-semibold'>
-                                        Your application
-                                    </span>
-                                    <StatusPill kind={myApplication.status as PillKind} />
-                                </div>
-                                <p className='text-[13px] text-ink-muted'>
-                                    Sent {longDate(myApplication.createdAt)}.{' '}
-                                    <Link
-                                        href='/jobs/my-job-applications'
-                                        className='font-medium text-brand no-underline hover:text-brand-dark'
-                                    >
-                                        See all applications
-                                    </Link>
-                                </p>
-                            </div>
-                        ) : jobPost.isHiring ? (
-                            <Button
-                                onClick={() => setApplyOpen(true)}
-                                className='h-[46px]'
-                            >
-                                Apply now
-                            </Button>
-                        ) : (
-                            <p className='rounded-lg bg-line-soft px-3 py-2.5 text-center text-sm text-ink-muted'>
-                                No longer taking applications
+                <aside className='flex flex-col gap-3 md:gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1'>
+                    {isRecruiter ? (
+                        <section className='hidden flex-col gap-1 rounded-card border border-line bg-white p-5 md:flex'>
+                            <p className='text-[15px] font-semibold'>
+                                You’re viewing as a recruiter
                             </p>
-                        )}
-                        {canWithdraw && (
-                            <Button
-                                variant='destructive'
-                                onClick={() => setWithdrawOpen(true)}
-                            >
-                                Withdraw application
-                            </Button>
-                        )}
-                        <SaveJobButton
-                            postId={jobPost.id}
-                            jobTitle={jobPost.jobTitle}
-                            isSaved={isSaved}
-                            variant='block'
-                        />
-                        <p className='mt-1 text-center text-[13px] text-ink-muted'>
-                            {applicantsLine}
-                        </p>
-                    </section>
+                            <p className='text-[13px] text-ink-muted'>
+                                Only jobseekers can apply. {applicantsLine}.
+                            </p>
+                        </section>
+                    ) : (
+                        <section className='hidden flex-col gap-2.5 rounded-card border border-line bg-white p-5 md:flex'>
+                            {myApplication ? (
+                                <div className='flex flex-col gap-1.5 pb-1'>
+                                    <div className='flex items-center justify-between gap-3'>
+                                        <span className='text-[15px] font-semibold'>
+                                            Your application
+                                        </span>
+                                        <StatusPill
+                                            kind={
+                                                myApplication.status as PillKind
+                                            }
+                                        />
+                                    </div>
+                                    <p className='text-[13px] text-ink-muted'>
+                                        Sent {longDate(myApplication.createdAt)}
+                                        .{' '}
+                                        <Link
+                                            href='/jobs/my-job-applications'
+                                            className='font-medium text-brand no-underline hover:text-brand-dark'
+                                        >
+                                            See all applications
+                                        </Link>
+                                    </p>
+                                </div>
+                            ) : jobPost.isHiring ? (
+                                <Button
+                                    onClick={() => setApplyOpen(true)}
+                                    className='h-[46px]'
+                                >
+                                    Apply now
+                                </Button>
+                            ) : (
+                                <p className='rounded-lg bg-line-soft px-3 py-2.5 text-center text-sm text-ink-muted'>
+                                    No longer taking applications
+                                </p>
+                            )}
+                            {canWithdraw && (
+                                <Button
+                                    variant='destructive'
+                                    onClick={() => setWithdrawOpen(true)}
+                                >
+                                    Withdraw application
+                                </Button>
+                            )}
+                            <SaveJobButton
+                                postId={jobPost.id}
+                                jobTitle={jobPost.jobTitle}
+                                isSaved={isSaved}
+                                variant='block'
+                            />
+                            <p className='mt-1 text-center text-[13px] text-ink-muted'>
+                                {applicantsLine}
+                            </p>
+                        </section>
+                    )}
 
                     <section className='flex items-center gap-3 rounded-card border border-line bg-white px-[18px] py-3.5 md:block md:p-5'>
                         <h2 className='mb-3.5 hidden text-[15px] font-semibold md:block'>
@@ -150,7 +178,10 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                         </h2>
                         <div className='flex flex-1 items-center gap-3'>
                             <Avatar className='h-10 w-10'>
-                                <AvatarImage src={contact?.image ?? undefined} alt='' />
+                                <AvatarImage
+                                    src={contact?.image ?? undefined}
+                                    alt=''
+                                />
                                 <AvatarFallback className='bg-[#FDEAD7] text-[#93370D]'>
                                     {getUserInitials(contact?.name ?? '')}
                                 </AvatarFallback>
@@ -160,8 +191,12 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                                     {contact?.name}
                                 </div>
                                 <div className='text-[13px] text-ink-muted'>
-                                    <span className='md:hidden'>Hiring contact</span>
-                                    <span className='hidden md:inline'>Posted this job</span>
+                                    <span className='md:hidden'>
+                                        Hiring contact
+                                    </span>
+                                    <span className='hidden md:inline'>
+                                        Posted this job
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -169,7 +204,9 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                             <div className='tabular text-[15px] font-semibold'>
                                 {applicantCount}
                             </div>
-                            <div className='text-[13px] text-ink-muted'>applied</div>
+                            <div className='text-[13px] text-ink-muted'>
+                                applied
+                            </div>
                         </div>
                     </section>
 
@@ -185,7 +222,9 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
                                 className='flex justify-between gap-4 border-t border-line-soft py-2.5 first:border-t-0'
                             >
                                 <dt className='text-ink-muted'>{term}</dt>
-                                <dd className='text-right font-medium'>{value}</dd>
+                                <dd className='text-right font-medium'>
+                                    {value}
+                                </dd>
                             </div>
                         ))}
                     </dl>
@@ -198,36 +237,43 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
             </div>
 
             {/* Phones: the main action pinned to the bottom of the screen. */}
-            <div className='fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-sheet md:hidden'>
-                {myApplication ? (
-                    <>
-                        <div className='min-w-0 flex-1'>
-                            <div className='text-[13px] text-ink-muted'>Your application</div>
-                            <StatusPill kind={myApplication.status as PillKind} className='mt-0.5' />
-                        </div>
-                        {canWithdraw && (
-                            <Button
-                                variant='destructive'
-                                onClick={() => setWithdrawOpen(true)}
-                                className='h-12'
-                            >
-                                Withdraw
-                            </Button>
-                        )}
-                    </>
-                ) : jobPost.isHiring ? (
-                    <Button
-                        onClick={() => setApplyOpen(true)}
-                        className='h-12 flex-1 text-base'
-                    >
-                        Apply now
-                    </Button>
-                ) : (
-                    <p className='flex-1 py-3 text-center text-sm text-ink-muted'>
-                        No longer taking applications
-                    </p>
-                )}
-            </div>
+            {!isRecruiter && (
+                <div className='fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 shadow-sheet md:hidden'>
+                    {myApplication ? (
+                        <>
+                            <div className='min-w-0 flex-1'>
+                                <div className='text-[13px] text-ink-muted'>
+                                    Your application
+                                </div>
+                                <StatusPill
+                                    kind={myApplication.status as PillKind}
+                                    className='mt-0.5'
+                                />
+                            </div>
+                            {canWithdraw && (
+                                <Button
+                                    variant='destructive'
+                                    onClick={() => setWithdrawOpen(true)}
+                                    className='h-12'
+                                >
+                                    Withdraw
+                                </Button>
+                            )}
+                        </>
+                    ) : jobPost.isHiring ? (
+                        <Button
+                            onClick={() => setApplyOpen(true)}
+                            className='h-12 flex-1 text-base'
+                        >
+                            Apply now
+                        </Button>
+                    ) : (
+                        <p className='flex-1 py-3 text-center text-sm text-ink-muted'>
+                            No longer taking applications
+                        </p>
+                    )}
+                </div>
+            )}
 
             <ApplyToJobModal
                 isOpen={applyOpen}
