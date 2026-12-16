@@ -16,7 +16,8 @@ export const generateMetadata = async ({ params: { jobId } }: Props) => {
 };
 
 const JobId = async ({ params: { jobId } }: Props) => {
-    const [{ jobPost }, user] = await Promise.all([getJobListById(jobId), getCurrentUser()]);
+    const user = await getCurrentUser();
+    const { jobPost } = await getJobListById(jobId, user?.id);
 
     if (!jobPost)
         return (

@@ -1,6 +1,5 @@
 'use client';
 
-import { User } from '@prisma/client';
 import { signOut } from 'next-auth/react';
 import { LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,8 +13,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import getUserInitials from '@/lib/getUserInitials';
 
+/** Only what the menu shows; never pass the full User row to the browser. */
+export type AvatarUser = { name: string | null; email: string | null; image: string | null };
+
 type UserAvatarProps = {
-    user: User | null;
+    user: AvatarUser | null;
 };
 
 const UserAvatar = ({ user }: UserAvatarProps) => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import getErrorMessage from '@/lib/getErrorMessage';
 import client from '@/lib/prismadb';
+import { publicUserSelect } from '@/lib/userSelect';
 
 export async function GET(req: NextRequest) {
     try {
@@ -22,11 +23,7 @@ export async function GET(req: NextRequest) {
                     mode: 'insensitive',
                 },
             },
-            include: {
-                jobApplications: true,
-                user: true,
-                savedByUsers: true,
-            },
+            include: { user: { select: publicUserSelect } },
             orderBy: { createdAt: 'desc' },
         });
         return NextResponse.json(jobPosts);
@@ -119,10 +116,7 @@ export async function POST(req: NextRequest) {
                 userId: user.id,
                 content: body.content,
             },
-            include: {
-                user: true,
-                jobApplications: true,
-            },
+            include: { user: { select: publicUserSelect } },
         });
 
         return NextResponse.json(newJobPost);

@@ -24,6 +24,7 @@ export async function PUT(req: NextRequest) {
         const updatedUser = await client.user.update({
             where: { id: user.id },
             data: { role },
+            select: { id: true, name: true, email: true, image: true, role: true },
         });
 
         return NextResponse.json(updatedUser);

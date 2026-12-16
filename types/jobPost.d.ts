@@ -1,17 +1,15 @@
-import {
-    WorkplaceType,
-    JobTitle,
-    EmploymentType,
-    User,
-    JobPost,
-    JobApplication,
-} from '@prisma/client';
+import { JobPost, JobApplication } from '@prisma/client';
+import { ApplicantUser, PublicUser } from '@/lib/userSelect';
 
-import { FullJobApplication } from './job-application';
+export type JobPostApplication = JobApplication & { user: ApplicantUser };
 
+/**
+ * One job with its applications. For the post's recruiter that is every
+ * application; for anyone else only their own. applicantCount is the total.
+ */
 export type FullJobPost = JobPost & {
-    user: User;
-    savedByUsers: User[];
-    jobApplications: FullJobApplication[];
+    user: PublicUser;
+    jobApplications: JobPostApplication[];
+    applicantCount: number;
 };
-export type JobPostListItem = JobPost & { user: User };
+export type JobPostListItem = JobPost & { user: PublicUser };

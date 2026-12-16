@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
-import { FullJobApplication } from '@/types/job-application';
+import { JobPostApplication } from '@/types/jobPost';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import getUserInitials from '@/lib/getUserInitials';
 import { dayLabel } from '@/lib/format';
@@ -22,9 +22,9 @@ const nextStep: Partial<Record<ApplicantStatus, { label: string; status: Applica
 };
 
 type Props = {
-    application: FullJobApplication;
+    application: JobPostApplication;
     busy: boolean;
-    onMove: (application: FullJobApplication, status: ApplicantStatus) => void;
+    onMove: (application: JobPostApplication, status: ApplicantStatus) => void;
 };
 
 const ApplicantCard = ({ application, busy, onMove }: Props) => {

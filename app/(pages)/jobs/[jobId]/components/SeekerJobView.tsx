@@ -29,7 +29,7 @@ const SeekerJobView = ({ jobPost, viewerId }: Props) => {
     const myApplication = jobPost.jobApplications.find(
         (application) => !!viewerId && application.userId === viewerId
     );
-    const applicantCount = jobPost.jobApplications.length;
+    const applicantCount = jobPost.applicantCount;
     const canWithdraw =
         myApplication?.status === 'applied' ||
         myApplication?.status === 'interview';

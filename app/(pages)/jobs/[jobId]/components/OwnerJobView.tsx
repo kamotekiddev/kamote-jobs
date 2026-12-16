@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, MoreHorizontal, Users } from 'lucide-react';
-import { FullJobPost } from '@/types/jobPost';
-import { FullJobApplication } from '@/types/job-application';
+import { FullJobPost, JobPostApplication } from '@/types/jobPost';
 import { useUpdateJobApplication } from '@/hooks/useJobApplication';
 import EmptyState from '@/components/EmptyState';
 import { HiringPill, statusDot, statusLabel } from '@/components/StatusPill';
@@ -46,11 +45,11 @@ const OwnerJobView = ({ jobPost }: Props) => {
 
     const applications = [...jobPost.jobApplications].sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    ) as FullJobApplication[];
+    );
     const byStatus = (status: ApplicantStatus) =>
         applications.filter((application) => application.status === status);
 
-    const move = async (application: FullJobApplication, status: ApplicantStatus) => {
+    const move = async (application: JobPostApplication, status: ApplicantStatus) => {
         const previous = application.status as ApplicantStatus;
         const name = application.user?.name ?? 'Applicant';
         const ids = { jobId: jobPost.id, applicationId: application.id };
@@ -79,7 +78,7 @@ const OwnerJobView = ({ jobPost }: Props) => {
         }
     };
 
-    const total = applications.length;
+    const total = jobPost.applicantCount;
     const appliedCount = byStatus('applied').length;
 
     const stopHiringMenu = jobPost.isHiring && (

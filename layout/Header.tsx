@@ -1,10 +1,9 @@
-import { User } from '@prisma/client';
-import UserAvatar from '@/components/UserAvatar';
+import UserAvatar, { type AvatarUser } from '@/components/UserAvatar';
 import Logo from '@/components/Logo';
 import DesktopNav from './DesktopNav';
 import type { Role } from './navItems';
 
-type Props = { user: User | null; role?: Role };
+type Props = { user: AvatarUser | null; role?: Role };
 
 const Header = ({ user, role }: Props) => (
     <header className='sticky top-0 z-40 border-b border-line bg-white'>

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
             data: { name, email, hashedPassword },
         });
 
-        return NextResponse.json(user);
+        return NextResponse.json({ id: user.id, name: user.name, email: user.email });
     } catch (error) {
         return NextResponse.json(
             { message: getErrorMessage(error), error },

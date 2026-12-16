@@ -1,6 +1,7 @@
 import getErrorMessage from '@/lib/getErrorMessage';
 import getCurrentUser from './getCurrentUser';
 import client from '@/lib/prismadb';
+import { publicUserSelect } from '@/lib/userSelect';
 
 const getJobList = async () => {
     try {
@@ -10,7 +11,7 @@ const getJobList = async () => {
         const jobPosts = await client.jobPost.findMany({
             where: { NOT: { userId: user.id }, isHiring: true },
             include: {
-                user: true,
+                user: { select: publicUserSelect },
             },
             orderBy: { createdAt: 'desc' },
         });

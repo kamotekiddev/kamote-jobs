@@ -14,7 +14,10 @@ const RootLayout = async ({ children }: Props) => {
 
     return (
         <div className='flex min-h-[100dvh] flex-col'>
-            <Header user={user} role={role} />
+            <Header
+                user={user && { name: user.name, email: user.email, image: user.image }}
+                role={role}
+            />
             <div className='flex-1 pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0'>
                 {children}
             </div>
