@@ -44,6 +44,11 @@ const SelectRole = ({ firstName }: { firstName?: string }) => {
             await selectRole.mutateAsync(role);
             router.refresh();
         } catch (err) {
+            // Already chosen (say, in another tab): carry on to the app.
+            if (isAxiosError(err) && err.response?.status === 409) {
+                router.refresh();
+                return;
+            }
             setError(
                 (isAxiosError<{ message: string }>(err) &&
                     err.response?.data.message) ||
