@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import getCurrentUser from '@/actions/getCurrentUser';
 import Header from './Header';
 import MobileTabBar from './MobileTabBar';
-import type { Role } from './navItems';
+import { isRole } from './navItems';
 
 type Props = {
     children: ReactNode;
@@ -10,7 +10,7 @@ type Props = {
 
 const RootLayout = async ({ children }: Props) => {
     const user = await getCurrentUser();
-    const role = (user?.role ?? undefined) as Role | undefined;
+    const role = isRole(user?.role) ? user?.role : undefined;
 
     return (
         <div className='flex min-h-[100dvh] flex-col'>

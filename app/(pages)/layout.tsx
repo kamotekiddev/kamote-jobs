@@ -2,13 +2,14 @@ import { redirect } from 'next/navigation';
 import { type ReactNode } from 'react';
 import RootLayout from '@/layout/RootLayout';
 import getCurrentUser from '@/actions/getCurrentUser';
+import { isRole } from '@/layout/navItems';
 
 type Props = { children: ReactNode };
 
 const Layout = async ({ children }: Props) => {
     const user = await getCurrentUser();
 
-    if (user && !user.role) redirect('/role-selection');
+    if (user && !isRole(user.role)) redirect('/role-selection');
 
     return (
         <RootLayout>

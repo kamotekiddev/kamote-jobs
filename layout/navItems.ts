@@ -1,4 +1,9 @@
-export type Role = 'jobseeker' | 'recruiter';
+export const ROLES = ['jobseeker', 'recruiter'] as const;
+export type Role = (typeof ROLES)[number];
+
+/** True only for the two roles Pasok knows; anything else counts as no role yet. */
+export const isRole = (value: unknown): value is Role =>
+    ROLES.includes(value as Role);
 
 export type NavItem = {
     href: string;

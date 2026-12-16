@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import getCurrentUser from '@/actions/getCurrentUser';
 import Logo from '@/components/Logo';
+import { isRole } from '@/layout/navItems';
 import SelectRole from './components/SelectRole';
 
 export const metadata = { title: 'Choose your role' };
@@ -8,7 +9,7 @@ export const metadata = { title: 'Choose your role' };
 const RoleSelection = async () => {
     const user = await getCurrentUser();
 
-    if (user && !!user.role) redirect('/jobs');
+    if (user && isRole(user.role)) redirect('/jobs');
 
     const firstName = user?.name?.trim().split(/\s+/)[0];
 
