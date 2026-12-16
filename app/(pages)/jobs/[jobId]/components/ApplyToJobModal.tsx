@@ -34,6 +34,18 @@ import { useCreateJobApplication } from '@/hooks/useJobApplication';
 import { useToast } from '@/components/ui/use-toast';
 import { JobPost } from '@prisma/client';
 
+/** Turns the apply API's raw errors into copy a jobseeker can act on. */
+const applyErrorMessage = (error: unknown) => {
+    if (!isAxiosError<{ message?: string }>(error) || !error.response)
+        return "We couldn't reach Pasok. Check your connection and try again.";
+    const { status, data } = error.response;
+    if (status === 401) return 'Your session ended. Sign in again to apply.';
+    if (status === 400 && /already/i.test(data?.message ?? ''))
+        return 'You already applied to this job. Find it under Applications.';
+    if (status === 400) return 'Check your contact number and email, then try again.';
+    return "We couldn't send your application. Try again.";
+};
+
 type Props = {
     isOpen: boolean;
     jobPost: JobPost;
@@ -81,12 +93,7 @@ const ApplyToJobModal = ({ isOpen, jobPost, onClose }: Props) => {
             router.refresh();
             handleClose();
         } catch (error) {
-            form.setError('root', {
-                message:
-                    (isAxiosError<{ message: string }>(error) &&
-                        error.response?.data.message) ||
-                    "We couldn't send your application. Try again.",
-            });
+            form.setError('root', { message: applyErrorMessage(error) });
         }
     };
 
