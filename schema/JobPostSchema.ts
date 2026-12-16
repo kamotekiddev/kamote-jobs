@@ -10,7 +10,33 @@ export const DESCRIPTION_TEMPLATE = `<h3>About the role</h3>
 <h3>Education</h3>
 <ul><li>Degree or equivalent experience</li></ul>`;
 
-const textOf = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const namedEntities: Record<string, string> = {
+    nbsp: ' ',
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    rsquo: "'",
+    lsquo: "'",
+    rdquo: '"',
+    ldquo: '"',
+    ndash: '-',
+    mdash: '-',
+    hellip: '...',
+};
+
+/** Visible text of editor HTML, with entities decoded and quotes made plain. */
+const textOf = (html: string) =>
+    html
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+        .replace(/&([a-z]+);/gi, (entity, name) => namedEntities[name.toLowerCase()] ?? entity)
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u00A0\s]+/g, ' ')
+        .trim();
 
 const JobPostSchema = z.object({
     jobTitle: z.string().trim().min(1, 'Add a job title.'),
