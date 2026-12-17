@@ -6,6 +6,17 @@ export const SITE_NAME = 'Pasok';
 export const SITE_DESCRIPTION =
     'Find work in the Philippines and see where every application stands.';
 
+/**
+ * The image `app/opengraph-image.tsx` draws. Named here because a page that
+ * sets its own `openGraph` replaces the parent's, image included.
+ */
+const SHARE_IMAGE = {
+    url: '/opengraph-image',
+    width: 1200,
+    height: 630,
+    alt: `Pasok ka! ${SITE_DESCRIPTION}`,
+};
+
 /** Link-preview tags for a page; Next replaces, not merges, these per page. */
 export const shareMetadata = ({
     title,
@@ -23,8 +34,14 @@ export const shareMetadata = ({
         url: path,
         title,
         description,
+        images: [SHARE_IMAGE],
     },
-    twitter: { card: 'summary', title, description },
+    twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [SHARE_IMAGE],
+    },
 });
 
 type PageMetadataInput = {
