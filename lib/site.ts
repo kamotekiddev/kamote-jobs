@@ -6,6 +6,27 @@ export const SITE_NAME = 'Pasok';
 export const SITE_DESCRIPTION =
     'Find work in the Philippines and see where every application stands.';
 
+/** Link-preview tags for a page; Next replaces, not merges, these per page. */
+export const shareMetadata = ({
+    title,
+    description,
+    path,
+}: {
+    title: string;
+    description: string;
+    path: string;
+}): Pick<Metadata, 'openGraph' | 'twitter'> => ({
+    openGraph: {
+        type: 'website',
+        siteName: SITE_NAME,
+        locale: 'en_PH',
+        url: path,
+        title,
+        description,
+    },
+    twitter: { card: 'summary', title, description },
+});
+
 type PageMetadataInput = {
     title: string;
     description: string;
@@ -13,7 +34,7 @@ type PageMetadataInput = {
     path: string;
 };
 
-/** Metadata for a page anyone can open: its own description and a canonical URL. */
+/** Metadata for a page anyone can open: description, canonical URL and link preview. */
 export const publicPageMetadata = ({
     title,
     description,
@@ -22,4 +43,5 @@ export const publicPageMetadata = ({
     title,
     description,
     alternates: { canonical: path },
+    ...shareMetadata({ title: `${title} · ${SITE_NAME}`, description, path }),
 });

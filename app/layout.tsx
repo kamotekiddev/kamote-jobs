@@ -5,12 +5,22 @@ import AuthProvider from '@/provider/AuthProvider';
 import { Toaster } from '@/components/ui/toaster';
 import ReactQueryProvider from '@/provider/ReactQueryProvider';
 import NextTopLoader from 'nextjs-toploader';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import {
+    SITE_DESCRIPTION,
+    SITE_NAME,
+    SITE_URL,
+    shareMetadata,
+} from '@/lib/site';
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     description: SITE_DESCRIPTION,
+    ...shareMetadata({
+        title: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        path: '/',
+    }),
 };
 
 type Props = {
