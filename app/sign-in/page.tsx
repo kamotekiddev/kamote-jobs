@@ -3,8 +3,14 @@ import getCurrentUser from '@/actions/getCurrentUser';
 import AuthShell from '@/components/auth/AuthShell';
 import StatusPill, { type PillKind } from '@/components/StatusPill';
 import SignInForm from './components/SignInForm';
+import { publicPageMetadata } from '@/lib/site';
 
-export const metadata = { title: 'Sign in' };
+export const metadata = publicPageMetadata({
+    title: 'Sign in',
+    description:
+        'Sign in to Pasok to find work in the Philippines and track every application.',
+    path: '/sign-in',
+});
 
 // An illustration of the applications list, not anyone's real data.
 const exampleRows: { title: string; company: string; kind: PillKind }[] = [

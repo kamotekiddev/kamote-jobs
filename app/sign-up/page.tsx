@@ -3,8 +3,14 @@ import getCurrentUser from '@/actions/getCurrentUser';
 import AuthShell from '@/components/auth/AuthShell';
 import { cn } from '@/lib/utils';
 import SignUpForm from './SignUpForm';
+import { publicPageMetadata } from '@/lib/site';
 
-export const metadata = { title: 'Create your account' };
+export const metadata = publicPageMetadata({
+    title: 'Create your account',
+    description:
+        'Create a Pasok account to look for work or to hire, as a jobseeker or a recruiter.',
+    path: '/sign-up',
+});
 
 const steps = [
     { title: 'Create your account', detail: 'Email or Google.' },
