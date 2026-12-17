@@ -5,11 +5,12 @@ import AuthProvider from '@/provider/AuthProvider';
 import { Toaster } from '@/components/ui/toaster';
 import ReactQueryProvider from '@/provider/ReactQueryProvider';
 import NextTopLoader from 'nextjs-toploader';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-    title: { default: 'Pasok', template: '%s · Pasok' },
-    description:
-        'Find work in the Philippines and see where every application stands.',
+    metadataBase: new URL(SITE_URL),
+    title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+    description: SITE_DESCRIPTION,
 };
 
 type Props = {
