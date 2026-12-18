@@ -66,7 +66,8 @@ const SignUpForm = () => {
                 err.response?.data.message;
             const message = /taken/i.test(serverMessage || '')
                 ? 'An account with this email already exists. Sign in instead.'
-                : serverMessage || "We couldn't create your account. Try again.";
+                : serverMessage ||
+                  "We couldn't create your account. Try again.";
             form.setError('email', { message });
             return;
         }
@@ -214,6 +215,16 @@ const SignUpForm = () => {
                     >
                         Sign in
                     </Link>
+                </p>
+                <p className='text-center text-xs text-ink-subtle'>
+                    By creating an account you agree to the{' '}
+                    <Link
+                        href='/privacy'
+                        className='font-semibold text-ink-muted underline hover:text-ink'
+                    >
+                        privacy policy
+                    </Link>
+                    .
                 </p>
             </form>
         </Form>
