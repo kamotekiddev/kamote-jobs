@@ -183,6 +183,7 @@ const CreateJobForm = ({ workplaceTypes = [], employmentTypes = [], editorKey }:
                                     </p>
                                 </div>
                                 <Editor
+                                    id='job-description-editor'
                                     apiKey={editorKey}
                                     value={field.value}
                                     onEditorChange={field.onChange}
