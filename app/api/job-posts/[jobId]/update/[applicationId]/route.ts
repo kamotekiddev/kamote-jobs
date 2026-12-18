@@ -4,13 +4,14 @@ import client from '@/lib/prismadb';
 import getErrorMessage from '@/lib/getErrorMessage';
 
 type Params = {
-    params: { jobId: string; applicationId: string };
+    params: Promise<{ jobId: string; applicationId: string }>;
 };
 
 const STATUSES = ['applied', 'interview', 'hired', 'rejected'];
 
 /** Moves an applicant to another status. Only the post's recruiter may do this. */
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)

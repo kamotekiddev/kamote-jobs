@@ -4,11 +4,12 @@ import client from '@/lib/prismadb';
 import getErrorMessage from '@/lib/getErrorMessage';
 
 type Params = {
-    params: { jobId: string; applicationId: string };
+    params: Promise<{ jobId: string; applicationId: string }>;
 };
 
 /** Withdraws an application. Only the jobseeker who sent it may do this. */
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)

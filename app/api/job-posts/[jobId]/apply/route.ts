@@ -4,10 +4,11 @@ import client from '@/lib/prismadb';
 import getErrorMessage from '@/lib/getErrorMessage';
 
 type Params = {
-    params: { jobId: string };
+    params: Promise<{ jobId: string }>;
 };
 
-export async function POST(req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         const { caption, contactNo, email, resumeLink } = await req.json();

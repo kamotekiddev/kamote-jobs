@@ -7,7 +7,7 @@ const getCurrentUser = async () => {
     // Read the request cookies outside the try/catch: this is how Next knows
     // the page depends on who is signed in. Swallowing it made the build
     // pre-render signed-in pages once, with no user.
-    cookies();
+    await cookies();
 
     try {
         const session = await getServerSession(authOptions);

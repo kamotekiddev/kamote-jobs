@@ -4,11 +4,12 @@ import client from '@/lib/prismadb';
 import getErrorMessage from '@/lib/getErrorMessage';
 
 type Params = {
-    params: { jobId: string };
+    params: Promise<{ jobId: string }>;
 };
 
 /** Stops hiring on a post. Only the recruiter who posted it may do this. */
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)

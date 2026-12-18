@@ -5,17 +5,20 @@ import EmptyState from '@/components/EmptyState';
 import JobPost from './components/JobPost';
 
 type Props = {
-    params: {
+    params: Promise<{
         jobId: string;
-    };
+    }>;
 };
 
-export const generateMetadata = async ({ params: { jobId } }: Props) => {
+export const generateMetadata = async (props: Props) => {
+    const { jobId } = await props.params;
     const { jobPost } = await getJobListById(jobId);
     return { title: jobPost?.jobTitle ?? 'Job not found' };
 };
 
-const JobId = async ({ params: { jobId } }: Props) => {
+const JobId = async (props: Props) => {
+    const { jobId } = await props.params;
+
     const user = await getCurrentUser();
     const { jobPost } = await getJobListById(jobId, user?.id);
 
