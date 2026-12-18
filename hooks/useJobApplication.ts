@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { JobApplication } from '@prisma/client';
 import { JobPosts } from './useJobPosts';
 import { FullJobApplication } from '@/types/job-application';
@@ -40,17 +40,16 @@ export const useFetchMyJobApplications = ({
 
 export const useCreateJobApplication = <T>() => {
     const queryClient = useQueryClient();
-    return useMutation<Response, AxiosError, { data: T; id: string }>(
-        ({ id, data }) => axios.post(`/api/job-posts/${id}/apply`, data),
-        {
-            onSettled: () => {
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
-                queryClient.invalidateQueries({
-                    queryKey: [JobApplcationQueryKey.many],
-                });
-            },
-        }
-    );
+    return useMutation<Response, AxiosError, { data: T; id: string }>({
+        mutationFn: ({ id, data }) =>
+            axios.post(`/api/job-posts/${id}/apply`, data),
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
+            queryClient.invalidateQueries({
+                queryKey: [JobApplcationQueryKey.many],
+            });
+        },
+    });
 };
 
 export const useCancelJobApplication = () => {
@@ -59,18 +58,16 @@ export const useCancelJobApplication = () => {
         Response,
         AxiosError,
         { applicationId: string; jobId: string }
-    >(
-        ({ jobId, applicationId }) =>
+    >({
+        mutationFn: ({ jobId, applicationId }) =>
             axios.delete(`/api/job-posts/${jobId}/cancel/${applicationId}`),
-        {
-            onSettled: () => {
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
-                queryClient.invalidateQueries({
-                    queryKey: [JobApplcationQueryKey.many],
-                });
-            },
-        }
-    );
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
+            queryClient.invalidateQueries({
+                queryKey: [JobApplcationQueryKey.many],
+            });
+        },
+    });
 };
 
 export const useUpdateJobApplication = <T>() => {
@@ -80,12 +77,10 @@ export const useUpdateJobApplication = <T>() => {
         Response,
         AxiosError,
         { jobId: string; applicationId: string; data: T }
-    >(
-        ({ jobId, applicationId, data }) =>
+    >({
+        mutationFn: ({ jobId, applicationId, data }) =>
             axios.put(`/api/job-posts/${jobId}/update/${applicationId}`, data),
-        {
-            onSettled: () =>
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] }),
-        }
-    );
+        onSettled: () =>
+            queryClient.invalidateQueries({ queryKey: [JobPosts.single] }),
+    });
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -26,15 +26,17 @@ const SaveJobButton = ({
     const router = useRouter();
     const { mutate } = useSaveUnsavePost();
     // Show the new state at once and hold it until the refetched data agrees.
-    const [pending, setPending] = useState<boolean | null>(null);
-    useEffect(() => {
-        if (pending !== null && pending === isSaved) setPending(null);
-    }, [pending, isSaved]);
-    const saved = pending ?? isSaved;
+    // `from` is the server value it was set against: once that changes, the
+    // refetched data has caught up and the override is ignored.
+    const [pending, setPending] = useState<{
+        value: boolean;
+        from: boolean;
+    } | null>(null);
+    const saved = pending && pending.from === isSaved ? pending.value : isSaved;
 
     const toggle = () => {
         const next = !saved;
-        setPending(next);
+        setPending({ value: next, from: isSaved });
         mutate(
             { action: next ? 'save' : 'unsave', postId },
             {

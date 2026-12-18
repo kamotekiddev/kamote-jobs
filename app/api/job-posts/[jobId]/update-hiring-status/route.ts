@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
-    params: { jobId: string };
+    params: Promise<{ jobId: string }>;
 };
 
 /** Stops hiring on a post. Only the recruiter who posted it may do this. */
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)
@@ -34,9 +35,6 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
         return NextResponse.json(jobPost);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 type Response = {
     data: {};
@@ -8,6 +8,6 @@ type Response = {
 type Error = AxiosError<{ message: string }>;
 
 export const useSelectRole = () =>
-    useMutation<Response, Error, string>((role) =>
-        axios.put(`/api/user`, { role })
-    );
+    useMutation<Response, Error, string>({
+        mutationFn: (role) => axios.put(`/api/user`, { role }),
+    });

@@ -1,6 +1,6 @@
 import { JobTitle } from '@prisma/client';
 import axios, { AxiosError } from 'axios';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 const useFetchAndSearchJobTitles = (searchQuery?: string) =>
     useQuery<{ data: JobTitle[] }, AxiosError<{ message: string }>, JobTitle[]>(

@@ -84,7 +84,7 @@ const ApplyToJobModal = ({ isOpen, jobPost, onClose }: Props) => {
     }, [sessionEmail, form]);
 
     const handleClose = () => {
-        if (applyToJob.isLoading) return;
+        if (applyToJob.isPending) return;
         form.reset(defaultValues);
         onClose();
     };
@@ -221,10 +221,10 @@ const ApplyToJobModal = ({ isOpen, jobPost, onClose }: Props) => {
                             </Button>
                             <Button
                                 type='submit'
-                                disabled={applyToJob.isLoading}
+                                disabled={applyToJob.isPending}
                                 className='h-12 sm:h-11'
                             >
-                                {applyToJob.isLoading
+                                {applyToJob.isPending
                                     ? 'Sending…'
                                     : 'Send application'}
                             </Button>

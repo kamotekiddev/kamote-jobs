@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import getCurrentUser from '@/actions/getCurrentUser';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 import client from '@/lib/prismadb';
 
 export async function GET(req: NextRequest) {
@@ -21,10 +21,7 @@ export async function GET(req: NextRequest) {
         });
         return NextResponse.json(jobTitles);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error) },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }
 
@@ -61,9 +58,6 @@ export async function POST(req: Request) {
             role: newJobTitle,
         });
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error) },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

@@ -48,7 +48,7 @@ type Props = {
 const CreateJobForm = ({ workplaceTypes = [], employmentTypes = [], editorKey }: Props) => {
     const { toast } = useToast();
     const router = useRouter();
-    const { mutateAsync: createJobPost, isLoading } = useCreateJobPost();
+    const { mutateAsync: createJobPost, isPending: isLoading } = useCreateJobPost();
 
     const form = useForm<JobPostSchemaType>({
         defaultValues,
@@ -183,6 +183,7 @@ const CreateJobForm = ({ workplaceTypes = [], employmentTypes = [], editorKey }:
                                     </p>
                                 </div>
                                 <Editor
+                                    id='job-description-editor'
                                     apiKey={editorKey}
                                     value={field.value}
                                     onEditorChange={field.onChange}

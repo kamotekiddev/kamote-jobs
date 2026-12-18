@@ -1,7 +1,7 @@
 'use client';
 
 import React, { ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from 'react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 type Props = { children: ReactNode };
 
@@ -9,7 +9,7 @@ const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
             staleTime: 10 * (60 * 1000),
-            cacheTime: 15 * (60 * 1000),
+            gcTime: 15 * (60 * 1000),
         },
     },
 });

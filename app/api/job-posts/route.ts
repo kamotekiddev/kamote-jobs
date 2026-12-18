@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 import client from '@/lib/prismadb';
 import { publicUserSelect } from '@/lib/userSelect';
 
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
         });
         return NextResponse.json(jobPosts);
     } catch (error) {
-        return NextResponse.json({ message: getErrorMessage(error), error });
+        return serverError(error);
     }
 }
 
@@ -83,7 +83,7 @@ export async function PUT(req: NextRequest) {
 
         return NextResponse.json(unSavedJobPosts);
     } catch (error) {
-        return NextResponse.json({ message: getErrorMessage(error), error });
+        return serverError(error);
     }
 }
 
@@ -121,9 +121,6 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json(newJobPost);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

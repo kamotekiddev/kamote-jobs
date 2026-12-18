@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 import getCurrentUser from '@/actions/getCurrentUser';
 import { isRole } from '@/layout/navItems';
 import client from '@/lib/prismadb';
@@ -38,9 +38,6 @@ export async function PUT(req: NextRequest) {
 
         return NextResponse.json(updatedUser);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

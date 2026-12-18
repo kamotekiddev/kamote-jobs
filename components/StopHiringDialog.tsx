@@ -39,7 +39,7 @@ const StopHiringDialog = ({
     const stopHiring = useUpdateHiringStatus();
 
     const handleClose = () => {
-        if (stopHiring.isLoading) return;
+        if (stopHiring.isPending) return;
         onClose();
     };
 
@@ -94,10 +94,10 @@ const StopHiringDialog = ({
                     <Button
                         variant='destructive'
                         onClick={handleStop}
-                        disabled={stopHiring.isLoading}
+                        disabled={stopHiring.isPending}
                         className='h-12 sm:h-11'
                     >
-                        {stopHiring.isLoading ? 'Stopping…' : 'Stop hiring'}
+                        {stopHiring.isPending ? 'Stopping…' : 'Stop hiring'}
                     </Button>
                 </div>
             </DialogContent>

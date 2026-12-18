@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ImageResponse } from 'next/server';
+import { ImageResponse } from 'next/og';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const runtime = 'nodejs';

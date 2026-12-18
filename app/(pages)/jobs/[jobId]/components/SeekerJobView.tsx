@@ -25,7 +25,6 @@ type Props = {
 /** A job as anyone but its recruiter sees it. Other recruiters get it read-only. */
 const SeekerJobView = ({ jobPost, viewerId, viewerRole }: Props) => {
     const isRecruiter = viewerRole === 'recruiter';
-    const [applyOpen, setApplyOpen] = useState(false);
     const [withdrawOpen, setWithdrawOpen] = useState(false);
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -48,11 +47,12 @@ const SeekerJobView = ({ jobPost, viewerId, viewerRole }: Props) => {
 
     // Saved jobs links here with ?apply=1 to open the form straight away.
     const wantsToApply = searchParams.get('apply') === '1';
+    const [applyOpen, setApplyOpen] = useState(
+        wantsToApply && jobPost.isHiring && !myApplication
+    );
     useEffect(() => {
-        if (!wantsToApply) return;
-        if (jobPost.isHiring && !myApplication) setApplyOpen(true);
-        router.replace(pathname, { scroll: false });
-    }, [wantsToApply, jobPost.isHiring, myApplication, router, pathname]);
+        if (wantsToApply) router.replace(pathname, { scroll: false });
+    }, [wantsToApply, router, pathname]);
 
     return (
         <>

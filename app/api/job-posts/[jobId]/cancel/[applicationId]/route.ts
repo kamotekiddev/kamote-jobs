@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
-    params: { jobId: string; applicationId: string };
+    params: Promise<{ jobId: string; applicationId: string }>;
 };
 
 /** Withdraws an application. Only the jobseeker who sent it may do this. */
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)
@@ -31,9 +32,6 @@ export async function DELETE(req: NextRequest, { params }: Params) {
         });
         return NextResponse.json(deletedApplication);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
-    params: { jobId: string; applicationId: string };
+    params: Promise<{ jobId: string; applicationId: string }>;
 };
 
 const STATUSES = ['applied', 'interview', 'hired', 'rejected'];
 
 /** Moves an applicant to another status. Only the post's recruiter may do this. */
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         if (!user)
@@ -35,9 +36,6 @@ export async function PUT(req: NextRequest, { params }: Params) {
         });
         return NextResponse.json(updatedApplication);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
-    params: { jobId: string };
+    params: Promise<{ jobId: string }>;
 };
 
-export async function POST(req: NextRequest, { params }: Params) {
+export async function POST(req: NextRequest, props: Params) {
+    const params = await props.params;
     try {
         const user = await getCurrentUser();
         const { caption, contactNo, email, resumeLink } = await req.json();
@@ -70,9 +71,6 @@ export async function POST(req: NextRequest, { params }: Params) {
 
         return NextResponse.json(application);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

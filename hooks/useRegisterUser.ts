@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { User } from '@prisma/client';
 
@@ -8,8 +8,8 @@ type Response = {
 };
 
 const useRegisterUser = <T>() =>
-    useMutation<Response, AxiosError, T>((data) =>
-        axios.post('/api/register', data)
-    );
+    useMutation<Response, AxiosError, T>({
+        mutationFn: (data) => axios.post('/api/register', data),
+    });
 
 export default useRegisterUser;
