@@ -91,7 +91,7 @@ const SignUpForm = () => {
         router.refresh();
     };
 
-    const isBusy = registerUser.isLoading || isSigningIn;
+    const isBusy = registerUser.isPending || isSigningIn;
 
     return (
         <Form {...form}>
@@ -201,7 +201,7 @@ const SignUpForm = () => {
                     type='submit'
                     className='mt-1 h-12 text-base sm:h-11 sm:text-[15px]'
                 >
-                    {registerUser.isLoading
+                    {registerUser.isPending
                         ? 'Creating your account…'
                         : isSigningIn
                         ? 'Signing you in…'

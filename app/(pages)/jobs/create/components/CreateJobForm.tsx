@@ -48,7 +48,7 @@ type Props = {
 const CreateJobForm = ({ workplaceTypes = [], employmentTypes = [], editorKey }: Props) => {
     const { toast } = useToast();
     const router = useRouter();
-    const { mutateAsync: createJobPost, isLoading } = useCreateJobPost();
+    const { mutateAsync: createJobPost, isPending: isLoading } = useCreateJobPost();
 
     const form = useForm<JobPostSchemaType>({
         defaultValues,

@@ -55,7 +55,7 @@ const SavedJobList = ({ initialJobList = [], myApplications }: Props) => {
             </div>
             {jobs.map((job) => {
                 const application = applicationFor(job.id);
-                const removing = unsave.isLoading && unsave.variables?.postId === job.id;
+                const removing = unsave.isPending && unsave.variables?.postId === job.id;
                 const pill: { kind: PillKind; label?: string } = application
                     ? { kind: application.status as PillKind }
                     : job.isHiring

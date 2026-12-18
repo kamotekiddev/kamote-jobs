@@ -36,7 +36,7 @@ const CancelJobApplicationModal = ({
     const cancelJobApplication = useCancelJobApplication();
 
     const handleClose = () => {
-        if (cancelJobApplication.isLoading) return;
+        if (cancelJobApplication.isPending) return;
         onClose();
     };
 
@@ -90,10 +90,10 @@ const CancelJobApplicationModal = ({
                     <Button
                         variant='destructive'
                         onClick={handleWithdraw}
-                        disabled={cancelJobApplication.isLoading}
+                        disabled={cancelJobApplication.isPending}
                         className='h-12 sm:h-11'
                     >
-                        {cancelJobApplication.isLoading
+                        {cancelJobApplication.isPending
                             ? 'Withdrawing…'
                             : 'Withdraw'}
                     </Button>

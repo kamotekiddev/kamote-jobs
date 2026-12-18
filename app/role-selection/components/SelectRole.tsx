@@ -126,10 +126,10 @@ const SelectRole = ({ firstName }: { firstName?: string }) => {
             <div className='sticky bottom-0 -mx-5 border-t border-line bg-white px-5 pb-6 pt-4 lg:static lg:mx-0 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:p-0'>
                 <Button
                     onClick={handleContinue}
-                    disabled={selectRole.isLoading}
+                    disabled={selectRole.isPending}
                     className='h-12 w-full text-base lg:h-11 lg:w-auto lg:px-7 lg:text-[15px]'
                 >
-                    {selectRole.isLoading
+                    {selectRole.isPending
                         ? 'Setting up…'
                         : `Continue as ${role === 'jobseeker' ? 'jobseeker' : 'recruiter'}`}
                 </Button>

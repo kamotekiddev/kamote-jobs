@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { FullJobPost, JobPostListItem } from '@/types/jobPost';
 
@@ -88,7 +88,8 @@ export const useSaveUnsavePost = () => {
             action: 'save' | 'unsave';
             postId: string;
         }
-    >((data) => axios.put('/api/job-posts', data), {
+    >({
+        mutationFn: (data) => axios.put('/api/job-posts', data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [JobPosts.multiple] });
             queryClient.invalidateQueries({ queryKey: [JobPosts.saved] });
@@ -99,25 +100,21 @@ export const useSaveUnsavePost = () => {
 
 export const useCreateJobPost = <T>() => {
     const queryClient = useQueryClient();
-    return useMutation<CreateJobPostResponse, Error, T>(
-        (data) => axios.post('/api/job-posts', data),
-        {
-            onSuccess: () =>
-                queryClient.invalidateQueries({ queryKey: [JobPosts.owned] }),
-        }
-    );
+    return useMutation<CreateJobPostResponse, Error, T>({
+        mutationFn: (data) => axios.post('/api/job-posts', data),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: [JobPosts.owned] }),
+    });
 };
 
 export const useUpdateHiringStatus = <T>() => {
     const queryClient = useQueryClient();
-    return useMutation<CreateJobPostResponse, Error, string>(
-        (jobpostId) =>
+    return useMutation<CreateJobPostResponse, Error, string>({
+        mutationFn: (jobpostId) =>
             axios.put(`/api/job-posts/${jobpostId}/update-hiring-status`),
-        {
-            onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: [JobPosts.owned] });
-                queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
-            },
-        }
-    );
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [JobPosts.owned] });
+            queryClient.invalidateQueries({ queryKey: [JobPosts.single] });
+        },
+    });
 };
