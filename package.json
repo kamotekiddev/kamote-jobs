@@ -77,5 +77,11 @@
         "postcss-selector-parser@^6.0.0": "^6.1.6",
         "brace-expansion@^1.0.0": "^1.1.22",
         "postcss@^8.0.0": "$postcss"
+    },
+    "allowScripts": {
+        "bcrypt@5.1.1": true,
+        "prisma@5.2.0": true,
+        "@prisma/client@5.2.0": true,
+        "@prisma/engines@5.2.0": true
     }
 }
