@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import { NextRequest, NextResponse } from 'next/server';
 
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 export async function POST(req: NextRequest) {
     try {
@@ -28,9 +28,6 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ id: user.id, name: user.name, email: user.email });
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

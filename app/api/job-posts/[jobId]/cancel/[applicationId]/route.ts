@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
 import client from '@/lib/prismadb';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
     params: Promise<{ jobId: string; applicationId: string }>;
@@ -32,9 +32,6 @@ export async function DELETE(req: NextRequest, props: Params) {
         });
         return NextResponse.json(deletedApplication);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

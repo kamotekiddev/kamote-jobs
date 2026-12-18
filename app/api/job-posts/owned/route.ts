@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import getCurrentUser from '@/actions/getCurrentUser';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 import client from '@/lib/prismadb';
 import { publicUserSelect } from '@/lib/userSelect';
 
@@ -29,9 +29,6 @@ export async function GET(req: NextRequest) {
 
         return NextResponse.json(savedPosts);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }

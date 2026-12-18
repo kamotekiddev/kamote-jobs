@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import getCurrentUser from '@/actions/getCurrentUser';
 import getJobListById from '@/actions/getJobListById';
-import getErrorMessage from '@/lib/getErrorMessage';
+import serverError from '@/lib/serverError';
 
 type Params = {
     params: Promise<{ jobId: string }>;
@@ -18,9 +18,6 @@ export async function GET(req: NextRequest, props: Params) {
         if (error) return NextResponse.json({ message: error }, { status: 500 });
         return NextResponse.json(jobPost);
     } catch (error) {
-        return NextResponse.json(
-            { message: getErrorMessage(error), error },
-            { status: 500 }
-        );
+        return serverError(error);
     }
 }
